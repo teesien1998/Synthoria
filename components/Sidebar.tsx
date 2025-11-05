@@ -177,7 +177,6 @@ const Sidebar = ({ expand, setExpand }: SidebarProps) => {
               onClick={(e) => {
                 // Only stop propagation when sidebar is expanded, allowing UserButton to work normally
                 // When collapsed, let the click bubble up to expand the sidebar
-
                 e.stopPropagation();
               }}
             >

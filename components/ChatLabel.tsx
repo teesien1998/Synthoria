@@ -20,6 +20,7 @@ import {
 } from "./ui/dialog";
 import { useAppContext } from "@/context/AppContext";
 import { toast } from "sonner";
+import { getRelativeTime } from "@/lib/timeUtils";
 
 type MessageProps = {
   role: "user" | "assistant";
@@ -136,7 +137,7 @@ const ChatLabel = ({ onChatSelect }: { onChatSelect?: () => void }) => {
       {chats.map((chat, index) => (
         <div
           key={index}
-          className={`group flex space-x-3 items-center justify-between rounded-lg hover:bg-muted-foreground/5 dark:hover:bg-[#303030] cursor-pointer px-4 py-2 ${
+          className={`group flex items-center justify-between rounded-lg hover:bg-muted-foreground/5 dark:hover:bg-[#303030] cursor-pointer px-4 py-2.5 ${
             selectedChat?._id === chat._id &&
             "bg-muted-foreground/10 dark:bg-[#252525]"
           }`}
@@ -145,7 +146,12 @@ const ChatLabel = ({ onChatSelect }: { onChatSelect?: () => void }) => {
             onChatSelect?.();
           }}
         >
-          <span className="truncate">{chat.name}</span>
+          <div className="flex-1 min-w-0">
+            <div className="truncate">{chat.name}</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {getRelativeTime(chat.updatedAt)}
+            </div>
+          </div>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

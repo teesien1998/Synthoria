@@ -56,7 +56,6 @@ export async function POST(req: NextRequest) {
 
   // Save user prompt
   chat.messages.push(userPrompt);
-
   await chat.save();
 
   const encoder = new TextEncoder();
@@ -73,13 +72,14 @@ export async function POST(req: NextRequest) {
         const completion = await openai.chat.completions.create({
           model: providerModel,
           stream: true,
+          prompt_cache_key: `system-prompt-v1`,
           messages: [
             {
               role: "system",
               content: `IMPORTANT FORMATTING RULES:
-                        - Don't provide plain text, always use Markdown syntax for structure: # ## ### for headings, **bold**, *italic*, (-, 1) for lists
-                        - Use icons only when they add clear value and user experience to the content
-                        - Keep it clear and well organized`,
+                      - Don't provide plain text, always use Markdown syntax for structure: # ## ### for headings, **bold**, *italic*, (-, 1) for lists
+                      - Use icons only when they add clear value and user experience to the content
+                      - Keep it clear and well organized`,
             },
             { role: "user", content },
           ],
@@ -107,6 +107,7 @@ export async function POST(req: NextRequest) {
 
           if (Array.isArray(rds)) {
             console.log("🧠 REASONING DETECTED:", rds);
+
             for (const d of rds) {
               let text = "";
               if (d.type === "reasoning.text" && d.text) {
@@ -163,7 +164,7 @@ export async function POST(req: NextRequest) {
           }
 
           // 3) Mid-stream provider error (rare)
-          if ((chunk as unknown as { error?: string }).error) {
+          if ((chunk as { error?: string }).error) {
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({

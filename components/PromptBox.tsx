@@ -47,6 +47,7 @@ const PromptBox = ({
     setSelectedChat,
     isLoading,
     setIsLoading,
+    fetchUserChats,
   } = useAppContext();
 
   // Auto-resize the textarea to fit content
@@ -136,7 +137,9 @@ const PromptBox = ({
 
       setIsLoading(false); // Stop loading to show streaming content
 
-      const reader = res.body!.getReader();
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error("Response body is not readable");
+
       const decoder = new TextDecoder();
 
       let answerAccum = "";
@@ -162,7 +165,7 @@ const PromptBox = ({
               | { type: "reasoning"; delta: string }
               | { type: "answer"; delta: string }
               | { type: "reasoning_duration"; durationMs: number }
-              | { type: "error"; error: unknown };
+              | { type: "error"; error: string };
 
             if (evt.type === "error") {
               toast.error(String(evt.error));
@@ -243,6 +246,10 @@ const PromptBox = ({
           }
         }
       }
+
+      // Refresh chats to get updated updatedAt timestamp from database
+      // This will also update the selectedChat with the latest data while preserving the selection
+      await fetchUserChats();
 
       // Note: No need to update chats here - the message is already saved to DB and
       // the streaming updates have already updated the UI in real-time

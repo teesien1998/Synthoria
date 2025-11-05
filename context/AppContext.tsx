@@ -122,8 +122,20 @@ export const AppContextProvider = ({
           // Set all chats for the sidebar to be displayed
           setChats(data.chats);
 
-          // Set recently updated chat as selected chat
-          setSelectedChat(data.chats[0]);
+          // Preserve the currently selected chat if it still exists
+          setSelectedChat((prevChat) => {
+            if (prevChat) {
+              const found = data.chats.find(
+                (c: Chat) => c._id === prevChat._id
+              );
+              if (found) {
+                // Return the updated version from database
+                return found;
+              }
+            }
+            // If no previous selection or previous chat was deleted, select the most recent
+            return data.chats[0];
+          });
         } else {
           // If no chats are found, create a new chat automatically
           const created = await createNewChat();

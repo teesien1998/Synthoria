@@ -45,6 +45,7 @@ const NewChatDialog = ({
     setIsCreating(true);
     try {
       const newChat = await createNewChat(chatName.trim());
+
       if (newChat) {
         setSelectedChat(newChat);
         setOpen(false);

@@ -12,7 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Synthora.ai",
+  title: "Synthora",
   description: "Full Stack Project",
 };
 
